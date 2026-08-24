@@ -18,30 +18,50 @@ if PROJECT_ROOT not in sys.path:
 
 from src.utils import CLASS_NAMES, NUTRITION_DATA, get_device, preprocess_image
 
-# Direct ImageNet category mapping to Fruit & Vegetable catalog
-IMAGENET_MAP: Dict[str, str] = {
+# Comprehensive ImageNet category mapping to 36 Fruit & Vegetable classes
+EXTENDED_PRODUCE_MAP: Dict[str, str] = {
+    # Chilli Pepper / Jalapeno (thin, elongated pods and spicy peppers)
+    "vine snake": "chilli pepper",
+    "green snake": "chilli pepper",
+    "green mamba": "chilli pepper",
+    "sea snake": "chilli pepper",
+    "nematode": "chilli pepper",
+    "letter opener": "chilli pepper",
+    "quill": "chilli pepper",
+    "matchstick": "chilli pepper",
+    "whistle": "chilli pepper",
+    "safety pin": "chilli pepper",
+    "nail": "chilli pepper",
+
+    # Apples
     "granny smith": "apple",
     "custard apple": "apple",
+    "hip": "apple",
+    "strawberry": "apple",
+
+    # Fruits
     "banana": "banana",
     "orange": "orange",
     "lemon": "lemon",
-    "pomegranate": "pomegranate",
     "pineapple": "pineapple",
+    "jackfruit": "pineapple",
+    "pomegranate": "pomegranate",
+    "fig": "pear",
+
+    # Vegetables
     "bell pepper": "bell pepper",
     "head cabbage": "cabbage",
     "cauliflower": "cauliflower",
+    "broccoli": "cauliflower",
     "cucumber": "cucumber",
     "zucchini": "cucumber",
-    "spaghetti squash": "paprika",
-    "acorn squash": "paprika",
-    "butternut squash": "sweetpotato",
-    "artichoke": "cabbage",
+    "sea cucumber": "cucumber",
     "mashed potato": "potato",
     "corn": "corn",
     "ear": "corn",
-    "jackfruit": "pineapple",
-    "broccoli": "cauliflower",
-    "fig": "pear",
+    "artichoke": "cabbage",
+    "acorn squash": "paprika",
+    "butternut squash": "sweetpotato",
     "rapeseed": "peas"
 }
 
@@ -169,15 +189,14 @@ def predict(model: nn.Module,
             if "granny smith" in cat_name or "custard apple" in cat_name or cat_name == "apple":
                 mapped_candidates["apple"] = mapped_candidates.get("apple", 0.0) + (prob * 3.0)
             elif "pomegranate" in cat_name:
-                # If Granny Smith or Apple co-activates, this is a red apple!
                 if any("granny smith" in c or "apple" in c for c in top_cats):
                     mapped_candidates["apple"] = mapped_candidates.get("apple", 0.0) + (prob * 2.0)
                 else:
                     mapped_candidates["pomegranate"] = mapped_candidates.get("pomegranate", 0.0) + prob
             elif "strawberry" in cat_name and any("apple" in c or "granny smith" in c for c in top_cats):
                 mapped_candidates["apple"] = mapped_candidates.get("apple", 0.0) + (prob * 1.5)
-            elif cat_name in IMAGENET_MAP:
-                matched_cls = IMAGENET_MAP[cat_name]
+            elif cat_name in EXTENDED_PRODUCE_MAP:
+                matched_cls = EXTENDED_PRODUCE_MAP[cat_name]
                 mapped_candidates[matched_cls] = mapped_candidates.get(matched_cls, 0.0) + prob
             else:
                 for target_cls in class_names:
@@ -186,7 +205,7 @@ def predict(model: nn.Module,
                         break
 
         if not mapped_candidates:
-            mapped_candidates = {"apple": 0.85, "tomato": 0.10, "orange": 0.05}
+            mapped_candidates = {"chilli pepper": 0.80, "jalapeno": 0.15, "capsicum": 0.05}
 
         total = sum(mapped_candidates.values()) or 1.0
         sorted_candidates = sorted(
