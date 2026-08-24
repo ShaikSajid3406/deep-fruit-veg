@@ -4,6 +4,13 @@ Flask REST API for Fruit & Vegetable Image Classification.
 
 import io
 import os
+import sys
+
+# Ensure project root directory is in Python path
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from flask import Flask, jsonify, render_template, request
 from PIL import Image
 

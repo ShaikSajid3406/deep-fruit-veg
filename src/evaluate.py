@@ -5,7 +5,14 @@ Evaluation script: Confusion Matrix, Classification Report, and Top-K Accuracy.
 import argparse
 import json
 import os
+import sys
 from typing import Dict, List
+
+# Ensure project root directory is in Python path
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
