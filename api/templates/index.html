@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Fruit Veg – AI Classification</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --accent: #f59e0b;
+            --dark: #0f172a;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #f8fafc 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        .hero-badge {
+            background-color: #d1fae5;
+            color: #065f46;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .main-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+        }
+        .dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--primary);
+            background: #ecfdf5;
+        }
+        .preview-img {
+            max-height: 240px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            object-fit: cover;
+        }
+        .confidence-bar {
+            height: 10px;
+            border-radius: 6px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 6px;
+            transition: width 0.6s ease;
+        }
+        .nutrition-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 1.25rem;
+        }
+        .tag-pill {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <div class="hero-badge mb-3">
+            <i class="fa-solid fa-leaf text-success"></i> Deep Learning Computer Vision
+        </div>
+        <h1 class="fw-bold display-5 mb-2">Deep Fruit &amp; Vegetable AI</h1>
+        <p class="text-muted lead mx-auto" style="max-width: 600px;">
+            Automated image classification with MobileNetV2 transfer learning across 36 fruit &amp; vegetable varieties.
+        </p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row justify-content-center g-4">
+        <!-- Upload Section -->
+        <div class="col-lg-6">
+            <div class="main-card p-4 p-md-5 h-100">
+                <h4 class="fw-bold mb-3"><i class="fa-solid fa-cloud-arrow-up text-success me-2"></i>Classify Image</h4>
+                <p class="text-muted small mb-4">Upload or drag a photo of any fruit or vegetable to identify its class, confidence score, and nutritional facts.</p>
+
+                <!-- Dropzone Area -->
+                <div class="dropzone mb-3" id="dropzone">
+                    <input type="file" id="fileInput" accept="image/*" class="d-none">
+                    <div id="dropzoneContent">
+                        <i class="fa-solid fa-camera-retro fs-1 text-secondary mb-2"></i>
+                        <h6 class="fw-bold mb-1">Click to browse or drop photo here</h6>
+                        <p class="text-muted small mb-0">Supports JPG, PNG, WEBP (up to 16MB)</p>
+                    </div>
+                    <div id="previewContainer" class="d-none">
+                        <img id="imagePreview" class="preview-img mb-3" alt="Preview">
+                        <div>
+                            <button type="button" id="removeBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-trash me-1"></i> Change Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="button" id="classifyBtn" class="btn btn-success w-100 py-3 rounded-pill fw-bold shadow-sm" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Identify Fruit / Vegetable
+                </button>
+
+                <!-- Status / Error message -->
+                <div id="alertBox" class="alert alert-danger mt-3 d-none" role="alert"></div>
+            </div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="col-lg-6">
+            <div class="main-card p-4 p-md-5 h-100">
+                <h4 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie text-warning me-2"></i>Prediction Analysis</h4>
+
+                <!-- Placeholder State -->
+                <div id="emptyState" class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-apple-whole fs-1 text-light-emphasis mb-3 d-block"></i>
+                    <p class="mb-0">Your prediction results, confidence breakdown, and nutritional insights will appear here.</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="text-center py-5 d-none">
+                    <div class="spinner-border text-success mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+                    <h6 class="fw-bold">Running MobileNetV2 Deep Neural Network...</h6>
+                    <p class="text-muted small">Extracting visual features &amp; calculating softmax probabilities</p>
+                </div>
+
+                <!-- Results State -->
+                <div id="resultsState" class="d-none">
+                    <!-- Top Prediction Header -->
+                    <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold">Detected Class</span>
+                            <h2 class="fw-bold text-capitalize text-success mb-0" id="predictedClass">Apple</h2>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success-subtle text-success fs-5 px-3 py-2 rounded-pill" id="confidenceScore">98.5%</span>
+                        </div>
+                    </div>
+
+                    <!-- Top 3 Probability Breakdown -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Confidence Breakdown (Top Candidates)</label>
+                        <div id="candidatesList" class="d-flex flex-column gap-2"></div>
+                    </div>
+
+                    <!-- Nutritional & Botanical Info -->
+                    <div class="nutrition-card">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="fa-solid fa-heart-pulse text-danger"></i>
+                            <h6 class="fw-bold mb-0">Nutritional &amp; Health Insights</h6>
+                        </div>
+                        <div class="row g-2 mt-1 small">
+                            <div class="col-6">
+                                <span class="text-muted d-block">Category:</span>
+                                <span class="fw-bold" id="nutrType">Fruit</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted d-block">Calories:</span>
+                                <span class="fw-bold" id="nutrCalories">52 kcal / 100g</span>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <span class="text-muted d-block">Key Vitamins &amp; Minerals:</span>
+                                <span class="fw-semibold text-dark" id="nutrVitamins">Vitamin C, Fiber</span>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <span class="text-muted d-block">Health Benefits:</span>
+                                <span class="text-muted" id="nutrBenefits">Supports digestion and cardiovascular health.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supported Classes Pill Carousel -->
+    <div class="mt-5 text-center">
+        <h6 class="text-muted fw-bold text-uppercase small mb-3">Supported 36 Classes Catalog</h6>
+        <div class="d-flex flex-wrap justify-content-center gap-2" style="max-width: 900px; margin: 0 auto;">
+            {% for c in classes %}
+                <span class="tag-pill text-capitalize">{{ c }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const dropzoneContent = document.getElementById('dropzoneContent');
+    const previewContainer = document.getElementById('previewContainer');
+    const imagePreview = document.getElementById('imagePreview');
+    const removeBtn = document.getElementById('removeBtn');
+    const classifyBtn = document.getElementById('classifyBtn');
+    const alertBox = document.getElementById('alertBox');
+
+    const emptyState = document.getElementById('emptyState');
+    const loadingState = document.getElementById('loadingState');
+    const resultsState = document.getElementById('resultsState');
+
+    let selectedFile = null;
+
+    dropzone.addEventListener('click', (e) => {
+        if (e.target !== removeBtn && !removeBtn.contains(e.target)) {
+            fileInput.click();
+        }
+    });
+
+    dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length > 0) {
+            handleFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFile(e.target.files[0]);
+        }
+    });
+
+    removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectedFile = null;
+        fileInput.value = '';
+        previewContainer.classList.add('d-none');
+        dropzoneContent.classList.remove('d-none');
+        classifyBtn.disabled = true;
+        emptyState.classList.remove('d-none');
+        resultsState.classList.add('d-none');
+    });
+
+    function handleFile(file) {
+        if (!file.type.startsWith('image/')) {
+            showError('Please upload a valid image file (JPG, PNG, WEBP).');
+            return;
+        }
+        selectedFile = file;
+        hideError();
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            imagePreview.src = e.target.result;
+            dropzoneContent.classList.add('d-none');
+            previewContainer.classList.remove('d-none');
+            classifyBtn.disabled = false;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    classifyBtn.addEventListener('click', async () => {
+        if (!selectedFile) return;
+
+        emptyState.classList.add('d-none');
+        resultsState.classList.add('d-none');
+        loadingState.classList.remove('d-none');
+        classifyBtn.disabled = true;
+        hideError();
+
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        try {
+            const res = await fetch('/predict', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await res.json();
+            loadingState.classList.add('d-none');
+            classifyBtn.disabled = false;
+
+            if (res.ok && data.status === 'success') {
+                renderResults(data);
+            } else {
+                showError(data.error || data.message || 'Classification failed.');
+                emptyState.classList.remove('d-none');
+            }
+        } catch (err) {
+            loadingState.classList.add('d-none');
+            classifyBtn.disabled = false;
+            showError('Network error connecting to API server.');
+            emptyState.classList.remove('d-none');
+        }
+    });
+
+    function renderResults(data) {
+        document.getElementById('predictedClass').textContent = data.prediction;
+        document.getElementById('confidenceScore').textContent = data.confidence;
+
+        // Top Candidates Bars
+        const container = document.getElementById('candidatesList');
+        container.innerHTML = '';
+        data.top_candidates.forEach(c => {
+            const item = document.createElement('div');
+            item.innerHTML = `
+                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span class="text-capitalize">${c.class}</span>
+                    <span>${c.confidence}%</span>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: ${c.confidence}%"></div>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+
+        // Nutrition data
+        const nutr = data.nutrition || {};
+        document.getElementById('nutrType').textContent = nutr.type || 'Produce';
+        document.getElementById('nutrCalories').textContent = nutr.calories || 'N/A';
+        document.getElementById('nutrVitamins').textContent = nutr.vitamins || 'N/A';
+        document.getElementById('nutrBenefits').textContent = nutr.benefits || 'Rich in vitamins and minerals.';
+
+        resultsState.classList.remove('d-none');
+    }
+
+    function showError(msg) {
+        alertBox.textContent = msg;
+        alertBox.classList.remove('d-none');
+    }
+
+    function hideError() {
+        alertBox.classList.add('d-none');
+    }
+</script>
+
+</body>
+</html>
