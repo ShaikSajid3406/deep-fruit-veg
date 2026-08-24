@@ -14,7 +14,7 @@ if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
 from src.model import load_model, predict
-from src.utils import CLASS_NAMES, get_device
+from src.utils import get_device
 
 
 def main():
@@ -27,38 +27,38 @@ def main():
     args = parser.parse_args()
 
     if not os.path.exists(args.image):
-        print(f"❌ Error: Image file '{args.image}' not found.", file=sys.stderr)
+        print(f"[ERROR] Image file '{args.image}' not found.", file=sys.stderr)
         sys.exit(1)
 
     device = get_device()
     weights_path = args.model if os.path.exists(args.model) else None
 
-    # Load Model
-    model = load_model(weights_path=weights_path, num_classes=len(CLASS_NAMES), device=device)
+    # Load Model and dynamic class list
+    model, class_names = load_model(weights_path=weights_path, device=device)
 
     # Predict
-    result = predict(model=model, image_input=args.image, class_names=CLASS_NAMES, top_k=args.top_k, device=device)
+    result = predict(model=model, image_input=args.image, class_names=class_names, top_k=args.top_k, device=device)
 
     if args.json:
         print(json.dumps(result, indent=2))
     else:
         print("\n" + "=" * 50)
-        print("  🍏 DEEP FRUIT VEG - PREDICTION RESULT  ")
+        print("  DEEP FRUIT VEG - PREDICTION RESULT  ")
         print("=" * 50)
-        print(f"🎯 Predicted Class : {result['predicted_class'].upper()}")
-        print(f"📊 Confidence Score : {result['confidence_percentage']}%")
+        print(f"Predicted Class  : {result['predicted_class'].upper()}")
+        print(f"Confidence Score : {result['confidence_percentage']}%")
         print("-" * 50)
-        print("🏆 Top Candidates:")
+        print("Top Candidates:")
         for rank, cand in enumerate(result["top_predictions"], 1):
-            bar = "█" * int(cand["confidence"] // 5)
+            bar = "#" * int(cand["confidence"] // 5)
             print(f"  {rank}. {cand['class']:<15} {cand['confidence']:>5.1f}%  {bar}")
         print("-" * 50)
         nutr = result.get("nutrition", {})
-        print("🥗 Nutritional Facts:")
-        print(f"  • Category : {nutr.get('type', 'Produce')}")
-        print(f"  • Calories : {nutr.get('calories', 'N/A')}")
-        print(f"  • Vitamins : {nutr.get('vitamins', 'N/A')}")
-        print(f"  • Benefits : {nutr.get('benefits', 'N/A')}")
+        print("Nutritional Facts:")
+        print(f"  - Category : {nutr.get('type', 'Produce')}")
+        print(f"  - Calories : {nutr.get('calories', 'N/A')}")
+        print(f"  - Vitamins : {nutr.get('vitamins', 'N/A')}")
+        print(f"  - Benefits : {nutr.get('benefits', 'N/A')}")
         print("=" * 50 + "\n")
 
 

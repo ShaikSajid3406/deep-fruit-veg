@@ -24,11 +24,10 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB max image upload
 MODEL_PATH = os.environ.get("MODEL_PATH", "models/fruit_veg_model.pth")
 device = get_device()
 
-print(f"🔧 Initializing Deep Fruit Veg API on {device}...")
-model = load_model(weights_path=MODEL_PATH if os.path.exists(MODEL_PATH) else None,
-                   num_classes=len(CLASS_NAMES),
-                   device=device)
-print("✅ Model loaded and ready for inference!")
+print(f"[INFO] Initializing Deep Fruit Veg API on {device}...")
+model, model_classes = load_model(weights_path=MODEL_PATH if os.path.exists(MODEL_PATH) else None,
+                                  device=device)
+print(f"[INFO] Model loaded successfully with {len(model_classes)} classes ready for inference!")
 
 
 @app.route("/", methods=["GET"])
@@ -77,7 +76,7 @@ def predict_endpoint():
         image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
 
         # Run model prediction
-        result = predict(model=model, image_input=image, class_names=CLASS_NAMES, top_k=3, device=device)
+        result = predict(model=model, image_input=image, class_names=model_classes, top_k=3, device=device)
 
         return jsonify({
             "status": "success",
@@ -94,5 +93,5 @@ def predict_endpoint():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    print(f"🚀 Deep Fruit Veg server starting on http://localhost:{port}")
+    print(f"[START] Deep Fruit Veg server starting on http://localhost:{port}")
     app.run(host="0.0.0.0", port=port, debug=True)

@@ -44,7 +44,7 @@ def evaluate_model(data_dir: str = "data/sample",
         raise ValueError(f"No 'test' or 'val' directory found in {data_dir}")
 
     num_classes = len(class_names)
-    print(f"🔬 Evaluating on {dataset_sizes[test_key]} test images across {num_classes} classes...")
+    print(f"[INFO] Evaluating on {dataset_sizes[test_key]} test images across {num_classes} classes...")
 
     # Load Model
     model = load_model(weights_path=model_path, num_classes=num_classes, device=device)
@@ -81,7 +81,7 @@ def evaluate_model(data_dir: str = "data/sample",
     top1_acc = float(np.mean(all_preds_arr == all_labels_arr) * 100.0)
     top3_acc = float((top3_correct / total_samples) * 100.0) if total_samples > 0 else 0.0
 
-    print(f"\n📊 --- Evaluation Results ---")
+    print(f"\n[METRICS] --- Evaluation Results ---")
     print(f"Top-1 Accuracy: {top1_acc:.2f}%")
     print(f"Top-3 Accuracy: {top3_acc:.2f}%")
 
@@ -106,7 +106,7 @@ def evaluate_model(data_dir: str = "data/sample",
     with open(metrics_file, "w") as f:
         json.dump(metrics, f, indent=2)
 
-    print(f"💾 Metrics saved to {metrics_file}")
+    print(f"[SUCCESS] Metrics saved to {metrics_file}")
     return metrics
 
 
@@ -123,7 +123,7 @@ def plot_confusion_matrix(cm: np.ndarray, class_names: List[str], save_path: str
     plt.tight_layout()
     plt.savefig(save_path, dpi=300)
     plt.close()
-    print(f"📊 Confusion matrix saved to: {save_path}")
+    print(f"[PLOT] Confusion matrix saved to: {save_path}")
 
 
 if __name__ == "__main__":

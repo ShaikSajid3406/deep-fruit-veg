@@ -37,7 +37,7 @@ def train_model(data_dir: str,
     Trains the MobileNetV2 classifier on the given dataset and saves the best model weights.
     """
     device = get_device()
-    print(f"🚀 Training on device: {device}")
+    print(f"[INFO] Training on device: {device}")
 
     # Create output directories
     os.makedirs(os.path.dirname(output_model_path) or ".", exist_ok=True)
@@ -52,8 +52,8 @@ def train_model(data_dir: str,
         raise ValueError(f"No 'train' directory found in {data_dir}. Expected {data_dir}/train/<class_folders>/")
 
     num_classes = len(class_names)
-    print(f"📦 Detected {num_classes} classes: {', '.join(class_names[:5])}{'...' if num_classes > 5 else ''}")
-    print(f"📊 Dataset sizes: {dataset_sizes}")
+    print(f"[INFO] Detected {num_classes} classes: {', '.join(class_names[:5])}{'...' if num_classes > 5 else ''}")
+    print(f"[INFO] Dataset sizes: {dataset_sizes}")
 
     # 2. Initialize Model, Loss, Optimizer
     model = FruitVegClassifier(num_classes=num_classes, pretrained=True, freeze_features=freeze_backbone)
@@ -133,7 +133,7 @@ def train_model(data_dir: str,
             print(f"Val Loss:   {epoch_val_loss:.4f} | Val Acc:   {epoch_val_acc:.2f}%")
 
             # Checkpoint Best Model
-            if epoch_val_acc > best_val_acc:
+            if epoch_val_acc >= best_val_acc:
                 best_val_acc = epoch_val_acc
                 best_epoch = epoch
                 torch.save({
@@ -144,9 +144,8 @@ def train_model(data_dir: str,
                     "val_acc": best_val_acc,
                     "num_classes": num_classes
                 }, output_model_path)
-                print(f"⭐ Saved new best model checkpoint (Val Acc: {best_val_acc:.2f}%) to {output_model_path}")
+                print(f"[CHECKPOINT] Saved best model (Val Acc: {best_val_acc:.2f}%) to {output_model_path}")
         else:
-            # If no validation set, save every epoch checkpoint
             torch.save({
                 "epoch": epoch,
                 "model_state_dict": model.state_dict(),
@@ -157,9 +156,9 @@ def train_model(data_dir: str,
         scheduler.step()
 
     total_time = time.time() - start_time
-    print(f"\n✅ Training completed in {total_time // 60:.0f}m {total_time % 60:.0f}s")
+    print(f"\n[SUCCESS] Training completed in {total_time // 60:.0f}m {total_time % 60:.0f}s")
     if val_key:
-        print(f"🏆 Best Validation Accuracy: {best_val_acc:.2f}% at Epoch {best_epoch}")
+        print(f"[RESULT] Best Validation Accuracy: {best_val_acc:.2f}% at Epoch {best_epoch}")
 
     # 4. Save Summary and Training Curve Plot
     summary = {
@@ -198,8 +197,7 @@ def plot_training_curves(history: Dict, save_path: str = "results/training_curve
     ax1.legend()
 
     # Accuracy Curve
-    ax1_acc = history["train_acc"]
-    ax2.plot(epochs, ax1_acc, "b-o", label="Train Accuracy")
+    ax2.plot(epochs, history["train_acc"], "b-o", label="Train Accuracy")
     if history.get("val_acc"):
         ax2.plot(epochs, history["val_acc"], "g--s", label="Val Accuracy")
     ax2.set_title("Accuracy over Epochs", fontsize=13, fontweight="bold")
@@ -211,7 +209,7 @@ def plot_training_curves(history: Dict, save_path: str = "results/training_curve
     plt.tight_layout()
     plt.savefig(save_path, dpi=300)
     plt.close()
-    print(f"📈 Saved training curve visualization to: {save_path}")
+    print(f"[PLOT] Saved training curve visualization to: {save_path}")
 
 
 if __name__ == "__main__":
